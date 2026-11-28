@@ -2,8 +2,67 @@ import shutil
 from datetime import date
 from pathlib import Path
 import streamlit as st
+from urllib.parse import quote_plus
 from database import list_books, get_book, update_book, delete_book, find_duplicates, add_book_file
 from storage import save_uploaded_file, book_dir
+
+from io import BytesIO
+import requests
+from book_search import search_open_library, normalize_book
+
+def download_online_cover(book_id, cover_url):
+    """Download and store a selected online cover."""
+
+    if not cover_url:
+        return None
+
+    try:
+        response = requests.get(
+            cover_url,
+            timeout=15,
+            headers={"User-Agent": "BookTracker/1.0"},
+        )
+        response.raise_for_status()
+
+        content_type = response.headers.get(
+            "Content-Type", ""
+        ).lower()
+
+        if "image" not in content_type:
+            return None
+
+        if "png" in content_type:
+            extension = ".png"
+        elif "webp" in content_type:
+            extension = ".webp"
+        else:
+            extension = ".jpg"
+
+        filename = f"online_cover{extension}"
+
+        cover_file = BytesIO(response.content)
+        cover_file.name = filename
+
+        path = save_uploaded_file(
+            book_id,
+            cover_file,
+            "cover",
+        )
+
+        add_book_file(
+            book_id,
+            "cover",
+            filename,
+            str(path),
+            path.stat().st_size,
+        )
+
+        return path
+
+    except Exception as exc:
+        st.error(f"Unable to download cover: {exc}")
+        return None
+
 
 st.title("✏️ Edit Book")
 books = list_books()
@@ -16,6 +75,133 @@ if selected not in ids: selected = ids[0]
 book_id = st.selectbox("Select book", ids, index=ids.index(selected), format_func=lambda x: next(f"{b['title']} — {b['author']}" for b in books if b["id"] == x))
 st.session_state["selected_book_id"] = book_id
 book, formats, files = get_book(book_id)
+
+book, formats, files = get_book(book_id)
+
+
+# ---------------------------------------------------------------------
+# Online Cover Picker
+# ---------------------------------------------------------------------
+
+with st.expander("🖼️ Find / Replace Cover Online"):
+
+    default_search = (
+        book["isbn"]
+        if book["isbn"]
+        else f'{book["title"]} {book["author"]}'
+    )
+
+    cover_query = st.text_input(
+        "Search Open Library",
+        value=default_search,
+        key=f"cover_search_{book_id}",
+    )
+
+    if st.button(
+        "🔎 Find Covers",
+        key=f"find_covers_{book_id}",
+    ):
+
+        try:
+            docs = search_open_library(
+                query=cover_query,
+                search_type="General",
+                limit=8,
+            )
+
+            st.session_state["cover_results"] = [
+                normalize_book(doc)
+                for doc in docs
+            ]
+
+        except RuntimeError as exc:
+            st.error(str(exc))
+
+
+    cover_results = st.session_state.get(
+        "cover_results",
+        [],
+    )
+
+    if cover_results:
+
+        st.caption("Choose the cover you want to use.")
+
+        columns = st.columns(4)
+
+        for index, result in enumerate(cover_results):
+
+            if not result.cover_url:
+                continue
+
+            with columns[index % 4]:
+
+                st.image(
+                    result.cover_url,
+                    use_container_width=True,
+                )
+
+                st.caption(result.title)
+
+                if result.publish_year:
+                    st.caption(
+                        f"Published: {result.publish_year}"
+                    )
+
+                if st.button(
+                    "Use This Cover",
+                    key=f"use_cover_{book_id}_{index}",
+                    use_container_width=True,
+                ):
+                    st.session_state[
+                        "selected_online_cover"
+                    ] = result.cover_url
+
+                    st.success(
+                        "Cover selected. Click Save Changes below."
+                    )
+
+
+# ---------------------------------------------------------------------
+# Selected Online Cover
+# ---------------------------------------------------------------------
+
+selected_online_cover = st.session_state.get(
+    "selected_online_cover"
+)
+
+if selected_online_cover:
+
+    st.caption("Selected replacement cover")
+
+    st.image(
+        selected_online_cover,
+        width=220,
+    )
+
+
+def d(v):
+    return date.fromisoformat(v) if v else None
+
+# ---------------------------------------------------------------------
+# Open Library Link
+# ---------------------------------------------------------------------
+
+if book["isbn"]:
+    open_library_query = book["isbn"]
+else:
+    open_library_query = f'{book["title"]} {book["author"]}'
+
+open_library_url = (
+    "https://openlibrary.org/search"
+    f"?q={quote_plus(open_library_query)}"
+)
+
+st.link_button(
+    "🔎 Search on Open Library",
+    open_library_url,
+)
+
 
 def d(v):
     return date.fromisoformat(v) if v else None
@@ -70,6 +256,28 @@ if save:
                 path=save_uploaded_file(book_id,uploaded,kind)
                 add_book_file(book_id,kind,uploaded.name,str(path),path.stat().st_size)
         st.success("Book updated.")
+
+        # -------------------------------------------------------------
+        # Save selected online cover
+        # -------------------------------------------------------------
+
+        if not cover and selected_online_cover:
+
+            downloaded = download_online_cover(
+                book_id,
+                selected_online_cover,
+            )
+
+            if downloaded:
+                st.session_state.pop(
+                    "selected_online_cover",
+                    None,
+                )
+
+                st.session_state.pop(
+                    "cover_results",
+                    None,
+                )
 
 st.divider()
 with st.expander("Danger zone"):
