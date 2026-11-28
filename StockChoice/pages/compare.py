@@ -12,7 +12,6 @@ import plotly.express as px
 import streamlit as st
 import yfinance as yf
 from app_utils import apply_card_density, cache_ttl, initialize_settings
-from database import load_watchlist
 from securities import format_security_option, get_security_options
 
 
@@ -31,7 +30,6 @@ def normalize_yield(value: object) -> float:
     if not np.isfinite(value) or value < 0:
         return np.nan
 
-    # Some Yahoo Finance responses provide dividend yield as
     # percentage points, such as 0.74 meaning 0.74%.
     # Convert those values to decimal form for {:.2%} formatting.
     if value > 0.20:
@@ -135,18 +133,30 @@ st.markdown("""
 st.markdown('<div class="module-title">⚖️ Compare</div>', unsafe_allow_html=True)
 st.markdown('<div class="module-subtitle">Compare two or three stocks or ETFs using return, valuation, income, growth, quality, and risk metrics.</div>', unsafe_allow_html=True)
 
-home_col, watch_col = st.columns(2)
-with home_col:
-    st.page_link("app.py", label="Home", icon="🏠", width="stretch")
-with watch_col:
-    st.page_link("pages/watchlist.py", label="Watchlist", icon="⭐", width="stretch")
+st.page_link("app.py", label="Home", icon="🏠", width="stretch")
 
-watchlist = load_watchlist()
-st.session_state["mobile_watchlist"] = watchlist
-options = list(dict.fromkeys(watchlist + get_security_options()))
-selected_from_details = str(st.session_state.get("mobile_selected_ticker", "")).upper()
-defaults = ([selected_from_details] + watchlist)[:3] if selected_from_details else (watchlist[:3] if len(watchlist) >= 2 else ["MSFT", "GOOG"])
-defaults = [ticker for ticker in defaults if ticker in options][:3]
+options = list(dict.fromkeys(get_security_options()))
+
+selected_from_details = str(
+    st.session_state.get("mobile_selected_ticker", "")
+).upper()
+
+if selected_from_details and selected_from_details in options:
+    defaults = [selected_from_details]
+
+    # Add another symbol so Compare opens with at least two.
+    for ticker in ["MSFT", "GOOG"]:
+        if ticker in options and ticker not in defaults:
+            defaults.append(ticker)
+            break
+else:
+    defaults = [
+        ticker
+        for ticker in ["MSFT", "GOOG"]
+        if ticker in options
+    ]
+
+defaults = defaults[:3]
 
 selected = st.multiselect(
     "Choose 2 or 3 symbols",
