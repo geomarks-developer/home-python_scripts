@@ -8,10 +8,9 @@ ensure_storage()
 
 pages = {
     "Library": [
-        st.Page("views/home.py", title="Home", icon="🏠", default=True),
         st.Page("views/library.py", title="My Library", icon="📚"),
-        st.Page("views/add_book.py", title="Add Book", icon="➕"),
         st.Page("views/book_details.py", title="Book Details", icon="📖"),
+        st.Page("views/add_book.py", title="Add Book", icon="➕"),
         st.Page("views/edit_book.py", title="Edit Book", icon="✏️"),
     ],
     "Insights": [
