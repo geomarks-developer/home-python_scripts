@@ -55,6 +55,16 @@ def _ensure_schema(db_path):
                 updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             )
         """)
+        con.execute("""
+            CREATE TABLE IF NOT EXISTS epub_bookmarks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                book_id INTEGER NOT NULL,
+                chapter_index INTEGER NOT NULL,
+                chapter_title TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(book_id, chapter_index)
+            )
+        """)
 
 
 def _load_progress(db_path, book_id):
@@ -84,6 +94,32 @@ def _save_progress(db_path, book_id, chapter, percent, theme, font_size, width):
                 reader_width=excluded.reader_width,
                 updated_at=CURRENT_TIMESTAMP
         """, (book_id, chapter, percent, theme, font_size, width))
+
+
+def _list_bookmarks(db_path, book_id):
+    _ensure_schema(db_path)
+    with _db(db_path) as con:
+        return con.execute(
+            "SELECT id, chapter_index, chapter_title, created_at "
+            "FROM epub_bookmarks WHERE book_id=? ORDER BY chapter_index",
+            (book_id,),
+        ).fetchall()
+
+
+def _add_bookmark(db_path, book_id, chapter_index, chapter_title):
+    _ensure_schema(db_path)
+    with _db(db_path) as con:
+        con.execute(
+            "INSERT OR REPLACE INTO epub_bookmarks "
+            "(book_id, chapter_index, chapter_title, created_at) "
+            "VALUES (?, ?, ?, CURRENT_TIMESTAMP)",
+            (book_id, chapter_index, chapter_title),
+        )
+
+
+def _delete_bookmark(db_path, bookmark_id):
+    with _db(db_path) as con:
+        con.execute("DELETE FROM epub_bookmarks WHERE id=?", (bookmark_id,))
 
 
 def _resolve_relative(base_name, source):
@@ -311,6 +347,51 @@ def render_epub_reader(*, book_id, epub_path, db_path="data/booktracker.db", boo
     _save_progress(
         db_path, int(book_id), current, percent, theme, font_size, width
     )
+
+    st.divider()
+    bookmark_col, label_col = st.columns([1, 3])
+    with bookmark_col:
+        current_bookmarked = any(
+            int(row["chapter_index"]) == current
+            for row in _list_bookmarks(db_path, int(book_id))
+        )
+        if st.button(
+            "🔖 Bookmarked" if current_bookmarked else "🔖 Add bookmark",
+            disabled=current_bookmarked,
+            use_container_width=True,
+            key=f"{prefix}_add_bookmark",
+        ):
+            _add_bookmark(
+                db_path, int(book_id), current, chapters[current].title
+            )
+            st.rerun()
+    with label_col:
+        st.caption(f"Bookmark section {current + 1}: {chapters[current].title}")
+
+    bookmarks = _list_bookmarks(db_path, int(book_id))
+    with st.expander(f"Bookmarks ({len(bookmarks)})"):
+        if not bookmarks:
+            st.caption("No bookmarks yet.")
+        else:
+            for row in bookmarks:
+                b_index = int(row["chapter_index"])
+                b_id = int(row["id"])
+                cols = st.columns([5, 1, 1])
+                with cols[0]:
+                    st.write(f"**{b_index + 1}. {row['chapter_title']}**")
+                with cols[1]:
+                    st.button(
+                        "Go", key=f"{prefix}_bookmark_go_{b_id}",
+                        on_click=lambda index=b_index: st.session_state.__setitem__(selector_key, index),
+                        use_container_width=True,
+                    )
+                with cols[2]:
+                    if st.button(
+                        "✕", key=f"{prefix}_bookmark_delete_{b_id}",
+                        use_container_width=True,
+                    ):
+                        _delete_bookmark(db_path, b_id)
+                        st.rerun()
 
 
 __all__ = ["render_epub_reader"]
