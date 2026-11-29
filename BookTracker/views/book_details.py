@@ -1,9 +1,8 @@
 from pathlib import Path, PureWindowsPath
-
 import streamlit as st
 
 from database import get_book, list_books
-
+from epub_reader import render_epub_reader
 
 st.title("📖 Book Details")
 
@@ -17,26 +16,18 @@ def resolve_library_path(file_path):
     """Resolve stored library file paths locally and on Streamlit Cloud."""
     if not file_path:
         return None
-
     raw_path = str(file_path).strip().strip('"').strip("'")
     if not raw_path:
         return None
-
     project_dir = Path(__file__).resolve().parent.parent
     library_dir = project_dir / "library"
 
-    # Use the stored path directly when it is valid on this machine.
     direct_path = Path(raw_path)
     if direct_path.is_file():
         return direct_path.resolve()
 
-    # Stored paths may have been created on Windows. Parse them using
-    # Windows path rules even when the app is running on Linux/Streamlit Cloud.
     windows_path = PureWindowsPath(raw_path)
     path_parts = windows_path.parts
-
-    # Rebuild everything after the "library" directory beneath the
-    # current BookTracker project.
     for index, part in enumerate(path_parts):
         if part.casefold() == "library":
             relative_parts = path_parts[index + 1:]
@@ -46,12 +37,10 @@ def resolve_library_path(file_path):
                     return reconstructed_path.resolve()
             break
 
-    # Final fallback: library/<book folder>/<filename>.
     if windows_path.parent.name and windows_path.name:
         fallback_path = library_dir / windows_path.parent.name / windows_path.name
         if fallback_path.is_file():
             return fallback_path.resolve()
-
     return None
 
 
@@ -68,7 +57,6 @@ book_id = st.selectbox(
         f"{b['title']} — {b['author']}" for b in books if b["id"] == x
     ),
 )
-
 st.session_state["selected_book_id"] = book_id
 book, formats, files = get_book(book_id)
 
@@ -76,11 +64,9 @@ cover = None
 cover_path = None
 epub = None
 epub_path = None
-
 for file_record in files:
     file_type = file_record["file_type"]
     resolved_path = resolve_library_path(file_record["file_path"])
-
     if file_type == "cover" and resolved_path and cover is None:
         cover = file_record
         cover_path = resolved_path
@@ -89,7 +75,6 @@ for file_record in files:
         epub_path = resolved_path
 
 left, right = st.columns([1, 2])
-
 with left:
     if cover_path:
         st.image(str(cover_path), width=225)
@@ -98,35 +83,40 @@ with left:
 
 with right:
     st.header(book["title"])
-
     if book["subtitle"]:
         st.subheader(book["subtitle"])
-
     st.write(f"**{book['author']}**")
-
     if book["rating"]:
         st.write("★" * book["rating"])
-
     st.write(f"**Status:** {book['status']}")
     st.write(f"**Genre:** {book['genre'] or '—'}")
     st.write(f"**Formats:** {', '.join(formats) if formats else '—'}")
-
     if book["isbn"]:
         st.write(f"**ISBN:** {book['isbn']}")
 
-    if epub and epub_path:
-        data = epub_path.read_bytes()
+if epub and epub_path:
+    st.divider()
+    read_tab, download_tab = st.tabs(["📖 Read EPUB", "⬇️ Download"])
+    with read_tab:
+        project_dir = Path(__file__).resolve().parent.parent
+        render_epub_reader(
+            book_id=int(book_id),
+            epub_path=epub_path,
+            db_path=project_dir / "data" / "booktracker.db",
+            book_title=book["title"],
+        )
+    with download_tab:
         st.download_button(
             "Download EPUB",
-            data=data,
+            data=epub_path.read_bytes(),
             file_name=epub["file_name"],
             mime="application/epub+zip",
+            use_container_width=True,
         )
 
 if book["review"]:
     st.subheader("My Review")
     st.write(book["review"])
-
 if book["notes"]:
     st.subheader("Notes")
     st.write(book["notes"])
