@@ -1,1 +1,4 @@
 streamlit>=1.50
+EbookLib
+beautifulsoup4
+requests
