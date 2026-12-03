@@ -39,6 +39,12 @@ pages = [
     ),
 
     st.Page(
+        "pages/4_Watchlist.py",
+        title="Watchlist",
+        icon="👀",
+    ),
+
+    st.Page(
         "pages/4_Compare.py",
         title="Compare",
         icon="⚖️",

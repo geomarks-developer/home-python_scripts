@@ -1023,6 +1023,175 @@ def get_database_summary() -> dict:
 
 
 # ============================================================
+# 200-DAY MA WATCHLIST
+# ============================================================
+
+MA_WATCHLIST_TABLE = "ma_watchlist"
+
+
+def init_watchlist_table():
+    """
+    Create the 200-day MA watchlist table if it does not exist.
+
+    This uses a separate table name so it does not conflict with
+    any existing ETFTrends watchlist table.
+    """
+
+    conn = get_connection()
+
+    try:
+        conn.execute(
+            f"""
+            CREATE TABLE IF NOT EXISTS {MA_WATCHLIST_TABLE} (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                symbol TEXT NOT NULL UNIQUE,
+                added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
+        conn.commit()
+
+    finally:
+        conn.close()
+
+
+def add_to_watchlist(symbol: str) -> bool:
+    """
+    Add an ETF to the 200-day MA watchlist.
+
+    Returns:
+        True  if the ETF was added
+        False if it was already present or the symbol was blank
+    """
+
+    symbol = symbol.strip().upper()
+
+    if not symbol:
+        return False
+
+    init_watchlist_table()
+    conn = get_connection()
+
+    try:
+        cursor = conn.execute(
+            f"""
+            INSERT OR IGNORE INTO {MA_WATCHLIST_TABLE} (symbol)
+            VALUES (?)
+            """,
+            (symbol,),
+        )
+        conn.commit()
+
+        return cursor.rowcount > 0
+
+    finally:
+        conn.close()
+
+
+def remove_from_watchlist(symbol: str) -> bool:
+    """
+    Remove an ETF from the 200-day MA watchlist.
+    """
+
+    symbol = symbol.strip().upper()
+
+    if not symbol:
+        return False
+
+    init_watchlist_table()
+    conn = get_connection()
+
+    try:
+        cursor = conn.execute(
+            f"""
+            DELETE FROM {MA_WATCHLIST_TABLE}
+            WHERE symbol = ?
+            """,
+            (symbol,),
+        )
+        conn.commit()
+
+        return cursor.rowcount > 0
+
+    finally:
+        conn.close()
+
+
+def get_watchlist() -> list[str]:
+    """
+    Return the ETF symbols in the 200-day MA watchlist.
+    """
+
+    init_watchlist_table()
+    conn = get_connection()
+
+    try:
+        cursor = conn.execute(
+            f"""
+            SELECT symbol
+            FROM {MA_WATCHLIST_TABLE}
+            ORDER BY symbol
+            """
+        )
+
+        return [row[0] for row in cursor.fetchall()]
+
+    finally:
+        conn.close()
+
+
+def is_in_watchlist(symbol: str) -> bool:
+    """
+    Return True when an ETF is in the 200-day MA watchlist.
+    """
+
+    symbol = symbol.strip().upper()
+
+    if not symbol:
+        return False
+
+    init_watchlist_table()
+    conn = get_connection()
+
+    try:
+        cursor = conn.execute(
+            f"""
+            SELECT 1
+            FROM {MA_WATCHLIST_TABLE}
+            WHERE symbol = ?
+            LIMIT 1
+            """,
+            (symbol,),
+        )
+
+        return cursor.fetchone() is not None
+
+    finally:
+        conn.close()
+
+
+def clear_watchlist() -> int:
+    """
+    Remove all ETFs from the 200-day MA watchlist.
+
+    Returns the number of rows removed.
+    """
+
+    init_watchlist_table()
+    conn = get_connection()
+
+    try:
+        cursor = conn.execute(
+            f"DELETE FROM {MA_WATCHLIST_TABLE}"
+        )
+        conn.commit()
+
+        return cursor.rowcount
+
+    finally:
+        conn.close()
+
+# ============================================================
 # MODULE TEST
 # ============================================================
 
