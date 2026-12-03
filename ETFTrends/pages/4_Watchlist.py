@@ -720,7 +720,38 @@ for snapshot in snapshots:
 table_df = pd.DataFrame(table_rows)
 
 
-st.dataframe(
+def color_ma_distance(value):
+    """
+    Color the vs 200 MA cell without requiring matplotlib.
+    """
+
+    if pd.isna(value):
+        return ""
+
+    value = float(value)
+
+    if value >= 10:
+        return "background-color: #166534; color: white; font-weight: 700;"
+
+    if value >= 5:
+        return "background-color: #16a34a; color: white; font-weight: 700;"
+
+    if value > 1:
+        return "background-color: #86efac; color: #052e16; font-weight: 700;"
+
+    if value >= -1:
+        return "background-color: #f97316; color: white; font-weight: 700;"
+
+    if value > -5:
+        return "background-color: #fca5a5; color: #450a0a; font-weight: 700;"
+
+    if value > -10:
+        return "background-color: #dc2626; color: white; font-weight: 700;"
+
+    return "background-color: #7f1d1d; color: white; font-weight: 700;"
+
+
+styled_table = (
     table_df.style
     .format(
         {
@@ -729,12 +760,15 @@ st.dataframe(
             "vs 200 MA": "{:+.2f}%",
         }
     )
-    .background_gradient(
+    .map(
+        color_ma_distance,
         subset=["vs 200 MA"],
-        cmap="RdYlGn",
-        vmin=-10,
-        vmax=10,
-    ),
+    )
+)
+
+
+st.dataframe(
+    styled_table,
     use_container_width=True,
     hide_index=True,
 )
