@@ -1,0 +1,134 @@
+ticker,name,category
+AGG,iShares Core U.S. Aggregate Bond ETF,Bonds
+BIV,Vanguard Intermediate-Term Bond ETF,Bonds
+BND,Vanguard Total Bond Market ETF,Bonds
+BSV,Vanguard Short-Term Bond ETF,Bonds
+SCHZ,Schwab U.S. Aggregate Bond ETF,Bonds
+DIA,SPDR Dow Jones Industrial Average ETF Trust,Broad Market
+ITOT,iShares Core S&P Total U.S. Stock Market ETF,Broad Market
+IVV,iShares Core S&P 500 ETF,Broad Market
+RSP,Invesco S&P 500 Equal Weight ETF,Broad Market
+SCHB,Schwab U.S. Broad Market ETF,Broad Market
+SPY,SPDR S&P 500 ETF Trust,Broad Market
+VOO,Vanguard S&P 500 ETF,Broad Market
+VTI,Vanguard Total Stock Market ETF,Broad Market
+ICLO,Invesco AAA CLO Floating Rate Note ETF,CLO
+JAAA,Janus Henderson AAA CLO ETF,CLO
+DBC,Invesco DB Commodity Index Tracking Fund,Commodities
+GLD,SPDR Gold Shares,Commodities
+IAU,iShares Gold Trust,Commodities
+SLV,iShares Silver Trust,Commodities
+DBA,Invesco DB Agriculture Fund,Commodity
+USO,United States Oil Fund,Commodity
+VOX,Vanguard Communication Services ETF,Communication Services
+XLC,Communication Services Select Sector SPDR Fund,Communication Services
+VCR,Vanguard Consumer Discretionary ETF,Consumer Discretionary
+XLY,Consumer Discretionary Select Sector SPDR Fund,Consumer Discretionary
+VDC,Vanguard Consumer Staples ETF,Consumer Staples
+XLP,Consumer Staples Select Sector SPDR Fund,Consumer Staples
+CWB,SPDR Bloomberg Convertible Securities ETF,Convertible Bond
+ICVT,iShares Convertible Bond ETF,Convertible Securities
+LQD,iShares iBoxx Investment Grade Corporate Bond ETF,Corporate Bond
+VCIT,Vanguard Intermediate-Term Corporate Bond ETF,Corporate Bond
+VCSH,Vanguard Short-Term Corporate Bond ETF,Corporate Bond
+DGRO,iShares Core Dividend Growth ETF,Dividend
+DVY,iShares Select Dividend ETF,Dividend
+HDV,iShares Core High Dividend ETF,Dividend
+NOBL,ProShares S&P 500 Dividend Aristocrats ETF,Dividend
+SCHD,Schwab U.S. Dividend Equity ETF,Dividend
+SDY,SPDR S&P Dividend ETF,Dividend
+VIG,Vanguard Dividend Appreciation ETF,Dividend
+VYM,Vanguard High Dividend Yield ETF,Dividend
+EMB,iShares J.P. Morgan USD Emerging Markets Bond ETF,Emerging Market Bond
+EEM,iShares MSCI Emerging Markets ETF,Emerging Markets
+IEMG,iShares Core MSCI Emerging Markets ETF,Emerging Markets
+SCHE,Schwab Emerging Markets Equity ETF,Emerging Markets
+VWO,Vanguard FTSE Emerging Markets ETF,Emerging Markets
+IYE,iShares U.S. Energy ETF,Energy
+VDE,Vanguard Energy ETF,Energy
+XLE,Energy Select Sector SPDR Fund,Energy
+XOP,SPDR S&P Oil & Gas Exploration & Production ETF,Energy
+MTUM,iShares MSCI USA Momentum Factor ETF,Factor
+QUAL,iShares MSCI USA Quality Factor ETF,Factor
+USMV,iShares MSCI USA Min Vol Factor ETF,Factor
+IYF,iShares U.S. Financials ETF,Financials
+KRE,SPDR S&P Regional Banking ETF,Financials
+VFH,Vanguard Financials ETF,Financials
+XLF,Financial Select Sector SPDR Fund,Financials
+TFLO,iShares Treasury Floating Rate Bond ETF,Floating Rate
+IWF,iShares Russell 1000 Growth ETF,Growth
+QQQ,Invesco QQQ Trust,Growth
+QQQM,Invesco NASDAQ 100 ETF,Growth
+SCHG,Schwab U.S. Large-Cap Growth ETF,Growth
+VONG,Vanguard Russell 1000 Growth ETF,Growth
+VUG,Vanguard Growth ETF,Growth
+IBB,iShares Biotechnology ETF,Healthcare
+IYH,iShares U.S. Healthcare ETF,Healthcare
+VHT,Vanguard Health Care ETF,Healthcare
+XLV,Health Care Select Sector SPDR Fund,Healthcare
+HYG,iShares iBoxx High Yield Corporate Bond ETF,High Yield
+JNK,SPDR Bloomberg High Yield Bond ETF,High Yield
+USHY,iShares Broad USD High Yield Corporate Bond ETF,High Yield
+IYJ,iShares U.S. Industrials ETF,Industrials
+VIS,Vanguard Industrials ETF,Industrials
+XLI,Industrial Select Sector SPDR Fund,Industrials
+GDX,VanEck Gold Miners ETF,Industry
+GDXJ,VanEck Junior Gold Miners ETF,Industry
+ITA,iShares U.S. Aerospace & Defense ETF,Industry
+ITB,iShares U.S. Home Construction ETF,Industry
+KBE,SPDR S&P Bank ETF,Industry
+XHB,SPDR S&P Homebuilders ETF,Industry
+XRT,SPDR S&P Retail ETF,Industry
+ACWI,iShares MSCI ACWI ETF,International
+EFA,iShares MSCI EAFE ETF,International
+EWJ,iShares MSCI Japan ETF,International
+EWZ,iShares MSCI Brazil ETF,International
+IEFA,iShares Core MSCI EAFE ETF,International
+INDA,iShares MSCI India ETF,International
+IXUS,iShares Core MSCI Total International Stock ETF,International
+KWEB,KraneShares CSI China Internet ETF,International
+MCHI,iShares MSCI China ETF,International
+SCHF,Schwab International Equity ETF,International
+VEA,Vanguard FTSE Developed Markets ETF,International
+VGK,Vanguard FTSE Europe ETF,International
+VT,Vanguard Total World Stock ETF,International
+VXUS,Vanguard Total International Stock ETF,International
+BNDX,Vanguard Total International Bond ETF,International Bond
+VAW,Vanguard Materials ETF,Materials
+XLB,Materials Select Sector SPDR Fund,Materials
+IJH,iShares Core S&P Mid-Cap ETF,Mid Cap
+IWR,iShares Russell Mid-Cap ETF,Mid Cap
+VO,Vanguard Mid-Cap ETF,Mid Cap
+PFF,iShares Preferred and Income Securities ETF,Preferred Securities
+IYR,iShares U.S. Real Estate ETF,Real Estate
+RWR,SPDR Dow Jones REIT ETF,Real Estate
+SCHH,Schwab U.S. REIT ETF,Real Estate
+VNQ,Vanguard Real Estate ETF,Real Estate
+BKLN,Invesco Senior Loan ETF,Senior Loans
+IJR,iShares Core S&P Small-Cap ETF,Small Cap
+IWM,iShares Russell 2000 ETF,Small Cap
+SCHA,Schwab U.S. Small-Cap ETF,Small Cap
+VB,Vanguard Small-Cap ETF,Small Cap
+IYW,iShares U.S. Technology ETF,Technology
+SMH,VanEck Semiconductor ETF,Technology
+SOXX,iShares Semiconductor ETF,Technology
+VGT,Vanguard Information Technology ETF,Technology
+XLK,Technology Select Sector SPDR Fund,Technology
+ARKK,ARK Innovation ETF,Thematic
+BOTZ,Global X Robotics & Artificial Intelligence ETF,Thematic
+CIBR,First Trust Nasdaq Cybersecurity ETF,Thematic
+ICLN,iShares Global Clean Energy ETF,Thematic
+LIT,Global X Lithium & Battery Tech ETF,Thematic
+TAN,Invesco Solar ETF,Thematic
+STIP,iShares 0-5 Year TIPS Bond ETF,TIPS
+TIP,iShares TIPS Bond ETF,TIPS
+IEF,iShares 7-10 Year Treasury Bond ETF,Treasury
+SGOV,iShares 0-3 Month Treasury Bond ETF,Treasury
+SHY,iShares 1-3 Year Treasury Bond ETF,Treasury
+TLT,iShares 20+ Year Treasury Bond ETF,Treasury
+VPU,Vanguard Utilities ETF,Utilities
+XLU,Utilities Select Sector SPDR Fund,Utilities
+IWD,iShares Russell 1000 Value ETF,Value
+SCHV,Schwab U.S. Large-Cap Value ETF,Value
+VONV,Vanguard Russell 1000 Value ETF,Value
+VTV,Vanguard Value ETF,Value

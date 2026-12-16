@@ -43,13 +43,17 @@ pages = [
         title="Watchlist",
         icon="👀",
     ),
-
+    st.Page(
+        "pages/5_Turnaround_Opportunities.py",
+        title="Turnaround Opportunities",
+        icon="🔄",
+    ),
     st.Page(
         "pages/4_Compare.py",
         title="Compare",
         icon="⚖️",
     ),
-
+    
     st.Page(
         "pages/5_Details.py",
         title="Details",
