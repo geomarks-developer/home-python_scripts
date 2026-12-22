@@ -132,3 +132,13 @@ IWD,iShares Russell 1000 Value ETF,Value
 SCHV,Schwab U.S. Large-Cap Value ETF,Value
 VONV,Vanguard Russell 1000 Value ETF,Value
 VTV,Vanguard Value ETF,Value
+TBIL,F/m US Treasury 3 Month Bill,Treasury
+XBIL,F/M US Treasury 6 Month Bill,Treasury
+OBIL,F/M US Treasury 12 Month Bill,Treasury
+UTWO,F/M US Treasury 2 Year Note,Treasury
+UTRE,F/M US Treasury 3 Year Note,Treasury
+UFIV,F/M US Treasury 5 Year Note,Treasury
+USVN,F/M US Treasury 7 Year Note,Treasury
+UTEN,F/M US Treasury 10 Year Note,Treasury
+UTWY,F/M US Treasury 20 Year Bond,Treasury
+UTHY,F/M US Treasury 30 Year Bond,Treasury
